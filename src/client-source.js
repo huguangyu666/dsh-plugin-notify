@@ -101,7 +101,7 @@ const name = "dsh-plugin-notify";
 const inject = ["slots"];
 
 function apply(ctx) {
-  ctx.effect(() =>
+  ctx.slots.inject("settings.section", () =>
     ctx.slots.register(
       { name: "settings.section", id: "notify", order: 100, label: "通知" },
       NotifySettingsSection,

@@ -17,7 +17,6 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import z from '@deepseek-ai/schemastery'
-import { settingsNamespace } from '@deepseek-ai/dsh-settings'
 
 export const name = 'dsh-plugin-notify'
 
@@ -425,7 +424,7 @@ export function apply(ctx) {
         call_back: z.string().default(DEFAULT_TEMPLATES.call_back),
       }).default({}),
     })
-    _settingsScope = ctx.settings?.register(settingsNamespace('notify'), notifySchema, { applies: 'live' })
+    _settingsScope = ctx.settings?.register('notify', notifySchema, { applies: 'live' })
     if (_settingsScope) console.log('[notify] 已注册原生设置（设置界面可配置 notify）')
   } catch (e) {
     console.error('[notify] settings 注册失败，回退 config.json:', e.message)
