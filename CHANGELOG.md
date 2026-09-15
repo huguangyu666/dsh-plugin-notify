@@ -1,11 +1,11 @@
 # Changelog
 
-## [Unreleased]
+## [0.1.3] - 2026-09-15
 
 ### Fixed
-- 适配 dsh 0.1.2-rc.1 API 变更（9/3 发布，破坏性）：
+- 适配 dsh 0.1.2-rc.1 / 0.1.5 API 变更（修复 #3）：
   - `@deepseek-ai/dsh-settings` 移除 `settingsNamespace` 导出 → `ctx.settings.register` 第一参直接传字符串 `'notify'`
-  - client 设置分区改为 `ctx.slots.inject('settings.section', () => ctx.slots.register(...))` 等待父 slot 声明后再注册（直接 register 会抛 `slot is not declared`）
+  - client 设置分区改为 `ctx.slots.inject('settings.section', () => ctx.slots.register(...))` 等待父 slot 声明后再注册（修复直接 register 抛 `slot "settings.section" is not declared` 导致无法加载）
 - 详情见 `dsh-plugins/DEVELOPMENT.md` §9
 
 ## [0.1.2] - 2026-08-21
