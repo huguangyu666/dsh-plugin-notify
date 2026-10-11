@@ -133,12 +133,30 @@ function renderTemplate(tpl, vars = {}) {
   })
 }
 
+/**
+ * WSL 下把变量名登记到 WSLENV，否则 Windows 子进程收不到它们。
+ *
+ * WSL 里 powershell.exe 是 Windows 进程：Linux 侧 env 默认**不会**跨过 WSL/Windows
+ * 边界，只有列在 WSLENV 里的变量才会传过去。本插件用环境变量传 payload（避免命令行
+ * 参数的中文编码/转义问题），所以在 WSL 里 notify.ps1 会拿不到 DSH_NOTIFY_PAYLOAD，
+ * 报"缺少 DSH_NOTIFY_PAYLOAD 环境变量"而失败。
+ *
+ * 非 WSL 环境不受影响：没有 /proc/sys/fs/binfmt_misc/WSLInterop 时原样返回。
+ */
+function withWslenv(env, names) {
+  if (!existsSync('/proc/sys/fs/binfmt_misc/WSLInterop')) return env
+  const seen = new Set((env.WSLENV || '').split(':').filter(Boolean).map((e) => e.split('/')[0]))
+  const add = names.filter((n) => !seen.has(n))
+  if (!add.length) return env
+  return { ...env, WSLENV: [env.WSLENV || '', ...add].filter(Boolean).join(':') }
+}
+
 /** 异步执行一个子进程，返回 stdout；不阻塞 Node 事件循环 */
 function runProcess(command, args, { timeout = 15000, env } = {}) {
   return new Promise((resolve, reject) => {
     const child = spawn(command, args, {
       windowsHide: true,
-      env: env ? { ...process.env, ...env } : process.env,
+      env: env ? withWslenv({ ...process.env, ...env }, Object.keys(env)) : process.env,
       stdio: ['ignore', 'pipe', 'pipe'],
     })
     let stdout = ''
